@@ -195,6 +195,22 @@ input:focus,select:focus{
 .casa-preta{background:#1f2937}
 .casa-branca{background:#e5e7eb}
 .casa-selecionada{box-shadow:inset 0 0 0 3px var(--gold)}
+.casa-movimento-possivel{
+  background:#1f2937;
+  position:relative;
+}
+.casa-movimento-possivel::after{
+  content:'';
+  position:absolute;
+  width:20px;
+  height:20px;
+  background:var(--gold);
+  border-radius:50%;
+  opacity:0.6;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+}
 
 .pecaDama{
   width:48px;
@@ -680,7 +696,7 @@ const CONFIG = {
   API_URL: "https://script.google.com/macros/s/AKfycbxaYklu637Q42SRHRLDea2BQAFsFzWkrrL-G9aTFU-ZNg_w_gGM0ZzUjOLASGw_ZDuSRw/exec",
   MOEDAS_DAMAS: 50,
   MOEDAS_XADREZ: 100,
-  SENHA_ADMIN: "*******'"
+  SENHA_ADMIN: "admin123"
 };
 
 let usuario = {
@@ -780,8 +796,15 @@ let tabDamas = [];
 let selecionadaDamas = null;
 let turnoDamas = "vermelho";
 let pontosDamas = { vermelho: 12, azul: 12 };
+let regraCaptura = "obrigatoria"; // "obrigatoria" ou "penalidade"
 
 function iniciarDamas() {
+  // Mostrar seleção de regras
+  if (!document.getElementById("seletorRegras")) {
+    mostrarSeletorRegras();
+    return;
+  }
+  
   tabDamas = Array(8).fill().map(() => Array(8).fill(null));
   
   // Peças VERMELHAS (jogador)
@@ -809,6 +832,77 @@ function iniciarDamas() {
   desenharDamas();
 }
 
+function mostrarSeletorRegras() {
+  const container = document.getElementById("tabDamas");
+  container.innerHTML = `
+    <div id="seletorRegras" style="
+      grid-column: 1 / -1;
+      background: var(--bg-secondary);
+      padding: 30px;
+      border-radius: 12px;
+      text-align: center;
+    ">
+      <h3 style="margin-bottom: 20px; color: var(--gold);">⚙️ Escolha as Regras de Captura</h3>
+      
+      <div style="margin: 20px 0;">
+        <button onclick="selecionarRegra('obrigatoria')" style="
+          display: block;
+          width: 100%;
+          max-width: 400px;
+          margin: 10px auto;
+          padding: 20px;
+          text-align: left;
+          background: var(--bg-primary);
+          border: 2px solid var(--accent);
+        ">
+          <strong style="color: var(--accent); display: block; margin-bottom: 8px;">
+            ✅ Captura Obrigatória (Regra Oficial)
+          </strong>
+          <small style="color: #94a3b8; display: block; line-height: 1.4;">
+            Quando houver capturas disponíveis, você DEVE capturar. 
+            Se houver múltiplas opções, você escolhe qual fazer.
+            O sistema alertará quando houver captura obrigatória.
+          </small>
+        </button>
+        
+        <button onclick="selecionarRegra('penalidade')" style="
+          display: block;
+          width: 100%;
+          max-width: 400px;
+          margin: 10px auto;
+          padding: 20px;
+          text-align: left;
+          background: var(--bg-primary);
+          border: 2px solid var(--red);
+        ">
+          <strong style="color: var(--red); display: block; margin-bottom: 8px;">
+            ⚠️ Captura com Penalidade
+          </strong>
+          <small style="color: #94a3b8; display: block; line-height: 1.4;">
+            Você pode escolher não capturar, MAS perderá a peça que 
+            tinha a oportunidade de captura (sopro). 
+            Mais desafiador para jogadores experientes.
+          </small>
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function selecionarRegra(regra) {
+  regraCaptura = regra;
+  
+  const mensagem = regra === "obrigatoria" 
+    ? "✅ Regra selecionada: Captura Obrigatória"
+    : "⚠️ Regra selecionada: Captura com Penalidade (Sopro)";
+  
+  mostrarNotificacao(mensagem, "sucesso");
+  
+  // Remover seletor e iniciar jogo
+  document.getElementById("seletorRegras").remove();
+  iniciarDamas();
+}
+
 function desenharDamas() {
   const container = document.getElementById("tabDamas");
   container.innerHTML = "";
@@ -819,6 +913,12 @@ function desenharDamas() {
   document.getElementById("pontosDamas").textContent = 
     `🔴 ${pontosDamas.vermelho} x ${pontosDamas.azul} 🔵`;
   
+  // Calcular movimentos possíveis se houver peça selecionada
+  let movimentosPossiveis = [];
+  if (selecionadaDamas) {
+    movimentosPossiveis = calcularMovimentosPossiveis(selecionadaDamas.x, selecionadaDamas.y);
+  }
+  
   for (let i = 0; i < 8; i++) {
     for (let j = 0; j < 8; j++) {
       const casa = document.createElement("div");
@@ -826,6 +926,11 @@ function desenharDamas() {
       
       if (selecionadaDamas && selecionadaDamas.x === i && selecionadaDamas.y === j) {
         casa.classList.add("casa-selecionada");
+      }
+      
+      // Destacar movimentos possíveis
+      if (movimentosPossiveis.some(m => m.x === i && m.y === j)) {
+        casa.classList.add("casa-movimento-possivel");
       }
       
       casa.onclick = () => clicarDama(i, j);
@@ -850,6 +955,101 @@ function desenharDamas() {
   }
 }
 
+function calcularMovimentosPossiveis(x, y) {
+  const peca = tabDamas[x][y];
+  if (!peca) return [];
+  
+  const movimentos = [];
+  
+  // Direções
+  const direcoes = peca.rainha ? 
+    [{ dx: 1, dy: 1 }, { dx: 1, dy: -1 }, { dx: -1, dy: 1 }, { dx: -1, dy: -1 }] :
+    peca.cor === "vermelho" ? 
+      [{ dx: 1, dy: 1 }, { dx: 1, dy: -1 }] : 
+      [{ dx: -1, dy: 1 }, { dx: -1, dy: -1 }];
+  
+  const existeCaptura = capturaObrigatoriaDamas(peca.cor);
+  
+  // Para DAMA: movimentos longos em diagonais
+  if (peca.rainha) {
+    for (const dir of direcoes) {
+      let encontrouPeca = false;
+      let pecaEncontrada = null;
+      let posicaoPeca = null;
+      
+      // Verificar em cada direção até encontrar obstáculo ou borda
+      for (let i = 1; i < 8; i++) {
+        const nx = x + (dir.dx * i);
+        const ny = y + (dir.dy * i);
+        
+        // Parou na borda
+        if (nx < 0 || nx > 7 || ny < 0 || ny > 7) break;
+        
+        const pecaNoPath = tabDamas[nx][ny];
+        
+        if (pecaNoPath) {
+          // Se é peça amiga, bloqueia
+          if (pecaNoPath.cor === peca.cor) break;
+          
+          // Se é peça inimiga
+          if (pecaNoPath.cor !== peca.cor) {
+            // Se já encontrou uma peça antes, para
+            if (encontrouPeca) break;
+            
+            encontrouPeca = true;
+            pecaEncontrada = pecaNoPath;
+            posicaoPeca = { x: nx, y: ny };
+            continue;
+          }
+        }
+        
+        // Se encontrou peça inimiga, pode capturar nas casas após ela
+        if (encontrouPeca) {
+          movimentos.push({ x: nx, y: ny, tipo: "captura" });
+        } else {
+          // Movimento simples (sem captura)
+          if (!existeCaptura || regraCaptura === "penalidade") {
+            movimentos.push({ x: nx, y: ny, tipo: "simples" });
+          }
+        }
+      }
+    }
+  } else {
+    // Peças NORMAIS: apenas 1 ou 2 casas
+    
+    // Movimentos simples (1 casa)
+    for (const dir of direcoes) {
+      const nx = x + dir.dx;
+      const ny = y + dir.dy;
+      
+      if (nx >= 0 && nx < 8 && ny >= 0 && ny < 8 && !tabDamas[nx][ny]) {
+        if (!existeCaptura || regraCaptura === "penalidade") {
+          movimentos.push({ x: nx, y: ny, tipo: "simples" });
+        }
+      }
+    }
+    
+    // Capturas (2 casas)
+    for (const dir of direcoes) {
+      const cx = x + dir.dx;
+      const cy = y + dir.dy;
+      const nx = x + dir.dx * 2;
+      const ny = y + dir.dy * 2;
+      
+      if (nx >= 0 && nx < 8 && ny >= 0 && ny < 8) {
+        const capturada = tabDamas[cx][cy];
+        const destino = tabDamas[nx][ny];
+        
+        if (capturada && capturada.cor !== peca.cor && !destino) {
+          movimentos.push({ x: nx, y: ny, tipo: "captura" });
+        }
+      }
+    }
+  }
+  
+  return movimentos;
+}
+
 function clicarDama(x, y) {
   if (turnoDamas !== "vermelho") return;
   
@@ -866,6 +1066,47 @@ function clicarDama(x, y) {
   }
 }
 
+function capturaObrigatoriaDamas(cor) {
+  for (let i = 0; i < 8; i++) {
+    for (let j = 0; j < 8; j++) {
+      const peca = tabDamas[i][j];
+      if (peca && peca.cor === cor) {
+        // Verificar capturas possíveis nas 4 diagonais
+        const direcoes = [
+          { dx: 2, dy: 2 },
+          { dx: 2, dy: -2 },
+          { dx: -2, dy: 2 },
+          { dx: -2, dy: -2 }
+        ];
+        
+        for (const dir of direcoes) {
+          const nx = i + dir.dx;
+          const ny = j + dir.dy;
+          const cx = i + dir.dx / 2;
+          const cy = j + dir.dy / 2;
+          
+          // Verificar se está dentro do tabuleiro
+          if (nx >= 0 && nx < 8 && ny >= 0 && ny < 8) {
+            const capturada = tabDamas[cx][cy];
+            const destino = tabDamas[nx][ny];
+            
+            // Se existe peça inimiga no meio e destino livre
+            if (capturada && capturada.cor !== cor && !destino) {
+              // Validar direção para peças normais
+              if (!peca.rainha) {
+                if (cor === "vermelho" && dir.dx < 0) continue;
+                if (cor === "azul" && dir.dx > 0) continue;
+              }
+              return true;
+            }
+          }
+        }
+      }
+    }
+  }
+  return false;
+}
+
 function moverDama(x, y, nx, ny) {
   const peca = tabDamas[x][y];
   if (!peca) return;
@@ -875,32 +1116,153 @@ function moverDama(x, y, nx, ny) {
   const absDx = Math.abs(dx);
   const absDy = Math.abs(dy);
   
-  // Validar movimento
-  if ((i + j) % 2 === 0) return; // Só casa preta
-  if (tabDamas[nx][ny]) return; // Destino ocupado
+  // Validar que destino é casa preta (índices somados devem ser ímpares)
+  if ((nx + ny) % 2 === 0) return;
   
-  // Movimento simples
-  if (absDx === 1 && absDy === 1) {
-    if (!peca.rainha && peca.cor === "vermelho" && dx < 0) return;
-    if (!peca.rainha && peca.cor === "azul" && dx > 0) return;
+  // Validar que destino está livre
+  if (tabDamas[nx][ny]) return;
+  
+  // Validar que está dentro do tabuleiro
+  if (nx < 0 || nx > 7 || ny < 0 || ny > 7) return;
+  
+  // Validar movimento diagonal
+  if (absDx !== absDy) return;
+  
+  const existeCaptura = capturaObrigatoriaDamas(peca.cor);
+  
+  // Movimento de DAMA (múltiplas casas)
+  if (peca.rainha && absDx > 1) {
+    // Verificar se o caminho está livre
+    const dirX = dx > 0 ? 1 : -1;
+    const dirY = dy > 0 ? 1 : -1;
     
-    tabDamas[nx][ny] = peca;
-    tabDamas[x][y] = null;
+    let pecaCapturada = null;
+    let posCaptura = null;
+    
+    for (let i = 1; i < absDx; i++) {
+      const checkX = x + (dirX * i);
+      const checkY = y + (dirY * i);
+      const pecaNoPath = tabDamas[checkX][checkY];
+      
+      if (pecaNoPath) {
+        // Se é peça amiga, bloqueia o movimento
+        if (pecaNoPath.cor === peca.cor) {
+          return;
+        }
+        
+        // Se é peça inimiga
+        if (pecaNoPath.cor !== peca.cor) {
+          // Se já havia outra peça no caminho, movimento inválido
+          if (pecaCapturada) return;
+          
+          pecaCapturada = pecaNoPath;
+          posCaptura = { x: checkX, y: checkY };
+        }
+      }
+    }
+    
+    // Se encontrou peça para capturar
+    if (pecaCapturada) {
+      tabDamas[posCaptura.x][posCaptura.y] = null;
+      pontosDamas[pecaCapturada.cor]--;
+      tabDamas[nx][ny] = peca;
+      tabDamas[x][y] = null;
+    } else {
+      // Movimento simples de Dama (sem captura)
+      if (existeCaptura) {
+        if (regraCaptura === "obrigatoria") {
+          mostrarNotificacao("⚠️ Captura obrigatória!", "erro");
+          return;
+        } else {
+          // Regra de penalidade: perde a peça
+          mostrarNotificacao("💀 Peça perdida por não capturar (Sopro)!", "erro");
+          tabDamas[x][y] = null;
+          pontosDamas.vermelho--;
+          selecionadaDamas = null;
+          desenharDamas();
+          
+          if (pontosDamas.vermelho === 0) {
+            setTimeout(() => {
+              mostrarNotificacao("😢 Você perdeu!", "erro");
+              registrarResultado("Damas", "Derrota");
+            }, 300);
+            return;
+          }
+          
+          turnoDamas = "azul";
+          setTimeout(iaDamas, 800);
+          return;
+        }
+      }
+      
+      tabDamas[nx][ny] = peca;
+      tabDamas[x][y] = null;
+    }
   }
-  // Captura
-  else if (absDx === 2 && absDy === 2) {
-    const cx = x + dx / 2;
-    const cy = y + dy / 2;
-    const capturada = tabDamas[cx][cy];
-    
-    if (!capturada || capturada.cor === peca.cor) return;
-    
-    tabDamas[cx][cy] = null;
-    tabDamas[nx][ny] = peca;
-    tabDamas[x][y] = null;
-    
-    pontosDamas[capturada.cor]--;
+  // Movimento normal (1 ou 2 casas)
+  else if (absDx === 1 || absDx === 2) {
+    // Movimento simples (1 casa na diagonal)
+    if (absDx === 1) {
+      // Peças normais só andam para frente
+      if (!peca.rainha) {
+        if (peca.cor === "vermelho" && dx <= 0) return;
+        if (peca.cor === "azul" && dx >= 0) return;
+      }
+      
+      // Verificar regra de captura
+      if (existeCaptura) {
+        if (regraCaptura === "obrigatoria") {
+          mostrarNotificacao("⚠️ Captura obrigatória!", "erro");
+          return;
+        } else {
+          // Regra de penalidade: perde a peça
+          mostrarNotificacao("💀 Peça perdida por não capturar (Sopro)!", "erro");
+          tabDamas[x][y] = null;
+          pontosDamas.vermelho--;
+          selecionadaDamas = null;
+          desenharDamas();
+          
+          if (pontosDamas.vermelho === 0) {
+            setTimeout(() => {
+              mostrarNotificacao("😢 Você perdeu!", "erro");
+              registrarResultado("Damas", "Derrota");
+            }, 300);
+            return;
+          }
+          
+          turnoDamas = "azul";
+          setTimeout(iaDamas, 800);
+          return;
+        }
+      }
+      
+      tabDamas[nx][ny] = peca;
+      tabDamas[x][y] = null;
+    }
+    // Captura (2 casas na diagonal)
+    else if (absDx === 2) {
+      const cx = x + dx / 2;
+      const cy = y + dy / 2;
+      const capturada = tabDamas[cx][cy];
+      
+      // Validar que existe peça para capturar e é do oponente
+      if (!capturada || capturada.cor === peca.cor) return;
+      
+      // Peças normais só capturam para frente
+      if (!peca.rainha) {
+        if (peca.cor === "vermelho" && dx <= 0) return;
+        if (peca.cor === "azul" && dx >= 0) return;
+      }
+      
+      // Executar captura
+      tabDamas[cx][cy] = null;
+      tabDamas[nx][ny] = peca;
+      tabDamas[x][y] = null;
+      
+      pontosDamas[capturada.cor]--;
+    }
   } else {
+    // Movimento inválido
     return;
   }
   
@@ -934,45 +1296,162 @@ function moverDama(x, y, nx, ny) {
 }
 
 function iaDamas() {
+  // Buscar todas as peças azuis
   const pecas = [];
   for (let i = 0; i < 8; i++) {
     for (let j = 0; j < 8; j++) {
       if (tabDamas[i][j]?.cor === "azul") {
-        pecas.push({ x: i, y: j });
+        pecas.push({ x: i, y: j, peca: tabDamas[i][j] });
       }
     }
   }
   
-  if (pecas.length === 0) return;
+  if (pecas.length === 0) {
+    setTimeout(() => {
+      mostrarNotificacao("🎉 Você venceu! IA sem peças!", "sucesso");
+      adicionarMoedasUsuario(CONFIG.MOEDAS_DAMAS);
+      registrarResultado("Damas", "Vitória");
+    }, 300);
+    return;
+  }
   
-  // IA simples: movimento aleatório
-  const peca = pecas[Math.floor(Math.random() * pecas.length)];
-  const movimentos = [];
+  // Buscar movimentos possíveis
+  const movimentosPossiveis = [];
   
-  const dirs = tabDamas[peca.x][peca.y].rainha ? 
-    [{dx:1,dy:1},{dx:1,dy:-1},{dx:-1,dy:1},{dx:-1,dy:-1}] :
-    [{dx:-1,dy:1},{dx:-1,dy:-1}];
-  
-  for (const d of dirs) {
-    const nx = peca.x + d.dx;
-    const ny = peca.y + d.dy;
-    if (nx >= 0 && nx < 8 && ny >= 0 && ny < 8 && !tabDamas[nx][ny]) {
-      movimentos.push({ nx, ny });
+  for (const item of pecas) {
+    const { x, y, peca } = item;
+    
+    // Direções possíveis
+    const direcoes = peca.rainha ? 
+      [{ dx: -1, dy: 1 }, { dx: -1, dy: -1 }, { dx: 1, dy: 1 }, { dx: 1, dy: -1 }] :
+      [{ dx: -1, dy: 1 }, { dx: -1, dy: -1 }]; // Azul anda para cima
+    
+    if (peca.rainha) {
+      // Movimentos longos para DAMA
+      for (const dir of direcoes) {
+        let encontrouPeca = false;
+        let posCaptura = null;
+        
+        for (let i = 1; i < 8; i++) {
+          const nx = x + (dir.dx * i);
+          const ny = y + (dir.dy * i);
+          
+          if (nx < 0 || nx > 7 || ny < 0 || ny > 7) break;
+          
+          const pecaNoPath = tabDamas[nx][ny];
+          
+          if (pecaNoPath) {
+            if (pecaNoPath.cor === "azul") break;
+            
+            if (pecaNoPath.cor === "vermelho") {
+              if (encontrouPeca) break;
+              encontrouPeca = true;
+              posCaptura = { cx: nx, cy: ny };
+              continue;
+            }
+          }
+          
+          if (encontrouPeca) {
+            movimentosPossiveis.push({
+              x, y, nx, ny,
+              cx: posCaptura.cx,
+              cy: posCaptura.cy,
+              tipo: "captura",
+              prioridade: 10
+            });
+          } else {
+            movimentosPossiveis.push({
+              x, y, nx, ny,
+              tipo: "simples",
+              prioridade: peca.rainha ? 3 : 1
+            });
+          }
+        }
+      }
+    } else {
+      // Movimentos normais para peça comum
+      
+      // Verificar capturas (prioridade)
+      for (const dir of direcoes) {
+        const cx = x + dir.dx;
+        const cy = y + dir.dy;
+        const nx = x + dir.dx * 2;
+        const ny = y + dir.dy * 2;
+        
+        if (nx >= 0 && nx < 8 && ny >= 0 && ny < 8) {
+          const capturada = tabDamas[cx][cy];
+          const destino = tabDamas[nx][ny];
+          
+          if (capturada && capturada.cor === "vermelho" && !destino) {
+            movimentosPossiveis.push({
+              x, y, nx, ny,
+              cx, cy,
+              tipo: "captura",
+              prioridade: 10
+            });
+          }
+        }
+      }
+      
+      // Verificar movimentos simples
+      for (const dir of direcoes) {
+        const nx = x + dir.dx;
+        const ny = y + dir.dy;
+        
+        if (nx >= 0 && nx < 8 && ny >= 0 && ny < 8 && !tabDamas[nx][ny]) {
+          movimentosPossiveis.push({
+            x, y, nx, ny,
+            tipo: "simples",
+            prioridade: 1
+          });
+        }
+      }
     }
   }
   
-  if (movimentos.length > 0) {
-    const mov = movimentos[Math.floor(Math.random() * movimentos.length)];
-    
-    const p = tabDamas[peca.x][peca.y];
-    tabDamas[mov.nx][mov.ny] = p;
-    tabDamas[peca.x][peca.y] = null;
-    
-    if (p.cor === "azul" && mov.nx === 0) p.rainha = true;
-    
-    turnoDamas = "vermelho";
-    desenharDamas();
+  if (movimentosPossiveis.length === 0) {
+    setTimeout(() => {
+      mostrarNotificacao("🎉 Você venceu! IA sem movimentos!", "sucesso");
+      adicionarMoedasUsuario(CONFIG.MOEDAS_DAMAS);
+      registrarResultado("Damas", "Vitória");
+    }, 300);
+    return;
   }
+  
+  // Ordenar por prioridade (capturas primeiro)
+  movimentosPossiveis.sort((a, b) => b.prioridade - a.prioridade);
+  
+  // Pegar melhor movimento
+  const melhorMovimento = movimentosPossiveis[0];
+  const { x, y, nx, ny } = melhorMovimento;
+  
+  const peca = tabDamas[x][y];
+  
+  // Executar movimento
+  if (melhorMovimento.tipo === "captura") {
+    tabDamas[melhorMovimento.cx][melhorMovimento.cy] = null;
+    pontosDamas.vermelho--;
+  }
+  
+  tabDamas[nx][ny] = peca;
+  tabDamas[x][y] = null;
+  
+  // Promover a rainha se chegou no fim
+  if (peca.cor === "azul" && nx === 0) {
+    peca.rainha = true;
+  }
+  
+  // Verificar vitória da IA
+  if (pontosDamas.vermelho === 0) {
+    setTimeout(() => {
+      mostrarNotificacao("😢 Você perdeu!", "erro");
+      registrarResultado("Damas", "Derrota");
+    }, 300);
+    return;
+  }
+  
+  turnoDamas = "vermelho";
+  desenharDamas();
 }
 
 function reiniciarDamas() {
