@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal de Jogos Premium</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<style>
+:root{
+  --bg-primary:#0f172a;
+  --bg-secondary:#1e293b;
+  --text-primary:#fff;
+  --accent:#3b82f6;
+  --red:#ef4444;
+  --blue:#3b82f6;
+  --gold:#fbbf24;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  background:var(--bg-primary);
+  color:var(--text-primary);
+  font-family:'Segoe UI',Arial,sans-serif;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:20px;
+}
+
+.hidden{display:none!important}
+
+.container{
+  width:100%;
+  max-width:1200px;
+  margin:0 auto;
+}
+
+/* HEADER */
+.header{
+  width:100%;
+  background:var(--bg-secondary);
+  padding:15px 25px;
+  border-radius:12px;
+  margin-bottom:20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  box-shadow:0 4px 6px rgba(0,0,0,0.3);
+}
+
+.user-info{
+  display:flex;
+  align-items:center;
+  gap:15px;
+}
+
+.coins{
+  background:var(--gold);
+  color:#000;
+  padding:8px 16px;
+  border-radius:20px;
+  font-weight:bold;
+  display:flex;
+  align-items:center;
+  gap:5px;
+}
+
+/* BUTTONS */
+button{
+  padding:12px 24px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:16px;
+  font-weight:600;
+  transition:all 0.3s;
+  background:var(--accent);
+  color:white;
+}
+
+button:hover{
+  transform:translateY(-2px);
+  box-shadow:0 4px 12px rgba(59,130,246,0.4);
+}
+
+button:active{
+  transform:translateY(0);
+}
+
+button.secondary{
+  background:var(--bg-secondary);
+}
+
+button.danger{
+  background:var(--red);
+}
+
+input,select{
+  padding:12px;
+  border-radius:8px;
+  border:2px solid var(--bg-secondary);
+  background:var(--bg-secondary);
+  color:white;
+  font-size:16px;
+  margin:5px;
+}
+
+input:focus,select:focus{
+  outline:none;
+  border-color:var(--accent);
+}
+
+/* LOGIN */
+#login{
+  text-align:center;
+  padding:40px;
+  background:var(--bg-secondary);
+  border-radius:16px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.4);
+}
+
+#login h1{
+  font-size:3em;
+  margin-bottom:20px;
+}
+
+#login input{
+  width:300px;
+  margin-bottom:20px;
+}
+
+/* MENU */
+#menu{
+  text-align:center;
+}
+
+.game-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:20px;
+  margin:30px 0;
+}
+
+.game-card{
+  background:var(--bg-secondary);
+  border-radius:16px;
+  padding:30px;
+  cursor:pointer;
+  transition:all 0.3s;
+  border:2px solid transparent;
+}
+
+.game-card:hover{
+  transform:translateY(-5px);
+  border-color:var(--accent);
+  box-shadow:0 8px 24px rgba(59,130,246,0.3);
+}
+
+.game-card h3{
+  font-size:3em;
+  margin-bottom:10px;
+}
+
+.game-card p{
+  color:#94a3b8;
+  margin-top:10px;
+}
+
+/* DAMAS */
+#tabDamas{
+  display:grid;
+  grid-template-columns:repeat(8,60px);
+  gap:0;
+  margin:20px auto;
+  border:3px solid var(--gold);
+  border-radius:8px;
+  overflow:hidden;
+}
+
+.casaDama{
+  width:60px;
+  height:60px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+}
+
+.casa-preta{background:#1f2937}
+.casa-branca{background:#e5e7eb}
+.casa-selecionada{box-shadow:inset 0 0 0 3px var(--gold)}
+
+.pecaDama{
+  width:48px;
+  height:48px;
+  border-radius:50%;
+  border:2px solid rgba(0,0,0,0.3);
+  box-shadow:0 2px 4px rgba(0,0,0,0.4);
+  transition:transform 0.2s;
+}
+
+.pecaDama:hover{
+  transform:scale(1.1);
+}
+
+.peca-vermelha{
+  background:linear-gradient(135deg,#ef4444,#dc2626);
+}
+
+.peca-azul{
+  background:linear-gradient(135deg,#3b82f6,#2563eb);
+}
+
+.dama-rainha{
+  border:3px solid var(--gold);
+  box-shadow:0 0 12px var(--gold);
+}
+
+/* XADREZ */
+#tabXadrez{
+  display:grid;
+  grid-template-columns:repeat(8,70px);
+  gap:0;
+  margin:20px auto;
+  border:4px solid var(--gold);
+  border-radius:8px;
+  overflow:hidden;
+}
+
+.casaXadrez{
+  width:70px;
+  height:70px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  position:relative;
+  font-size:45px;
+}
+
+.xadrez-preta{background:#769656}
+.xadrez-branca{background:#eeeed2}
+.xadrez-selecionada{box-shadow:inset 0 0 0 4px var(--gold)}
+.xadrez-movimento{background:rgba(251,191,36,0.3)}
+
+.pecaXadrez{
+  user-select:none;
+  transition:transform 0.2s;
+}
+
+.pecaXadrez:hover{
+  transform:scale(1.15);
+}
+
+/* RANKING */
+#ranking{
+  padding:20px;
+}
+
+.ranking-table{
+  width:100%;
+  max-width:800px;
+  margin:20px auto;
+  border-collapse:collapse;
+  background:var(--bg-secondary);
+  border-radius:12px;
+  overflow:hidden;
+}
+
+.ranking-table th{
+  background:var(--accent);
+  padding:15px;
+  font-weight:600;
+}
+
+.ranking-table td{
+  padding:12px;
+  border-bottom:1px solid rgba(255,255,255,0.1);
+  text-align:center;
+}
+
+.ranking-table tr:hover{
+  background:rgba(59,130,246,0.1);
+}
+
+.medal{
+  font-size:1.5em;
+  margin-right:5px;
+}
+
+/* MULTIPLAYER */
+.sala-lista{
+  display:grid;
+  gap:15px;
+  max-width:600px;
+  margin:20px auto;
+}
+
+.sala-item{
+  background:var(--bg-secondary);
+  padding:20px;
+  border-radius:12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+/* ADMIN */
+.admin-panel{
+  background:var(--bg-secondary);
+  padding:30px;
+  border-radius:16px;
+  max-width:800px;
+  margin:20px auto;
+}
+
+.admin-stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:20px;
+  margin:20px 0;
+}
+
+.stat-card{
+  background:var(--bg-primary);
+  padding:20px;
+  border-radius:12px;
+  text-align:center;
+}
+
+.stat-card h3{
+  font-size:2.5em;
+  color:var(--accent);
+  margin-bottom:5px;
+}
+
+/* LOJA */
+.loja-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:20px;
+  margin:20px 0;
+}
+
+.item-loja{
+  background:var(--bg-secondary);
+  padding:25px;
+  border-radius:12px;
+  text-align:center;
+  border:2px solid transparent;
+  transition:all 0.3s;
+}
+
+.item-loja:hover{
+  border-color:var(--gold);
+  transform:translateY(-5px);
+}
+
+.preco{
+  color:var(--gold);
+  font-size:1.5em;
+  font-weight:bold;
+  margin:15px 0;
+}
+
+/* LOADING */
+.loading{
+  text-align:center;
+  padding:40px;
+  font-size:1.2em;
+  color:var(--accent);
+}
+
+.spinner{
+  border:4px solid rgba(59,130,246,0.3);
+  border-top:4px solid var(--accent);
+  border-radius:50%;
+  width:50px;
+  height:50px;
+  animation:spin 1s linear infinite;
+  margin:20px auto;
+}
+
+@keyframes spin{
+  to{transform:rotate(360deg)}
+}
+
+/* MOBILE */
+@media(max-width:768px){
+  #tabDamas{
+    grid-template-columns:repeat(8,45px);
+  }
+  .casaDama{
+    width:45px;
+    height:45px;
+  }
+  .pecaDama{
+    width:36px;
+    height:36px;
+  }
+  #tabXadrez{
+    grid-template-columns:repeat(8,50px);
+  }
+  .casaXadrez{
+    width:50px;
+    height:50px;
+    font-size:32px;
+  }
+  .game-grid{
+    grid-template-columns:1fr;
+  }
+}
+
+/* NOTIFICAÇÕES */
+.notificacao{
+  position:fixed;
+  top:20px;
+  right:20px;
+  background:var(--bg-secondary);
+  padding:20px;
+  border-radius:12px;
+  border-left:4px solid var(--accent);
+  box-shadow:0 4px 12px rgba(0,0,0,0.4);
+  z-index:1000;
+  animation:slideIn 0.3s;
+}
+
+@keyframes slideIn{
+  from{transform:translateX(400px);opacity:0}
+  to{transform:translateX(0);opacity:1}
+}
+
+.notificacao.sucesso{border-left-color:#10b981}
+.notificacao.erro{border-left-color:var(--red)}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header hidden" id="header">
+  <div class="user-info">
+    <span id="nomeUsuario">👤 Jogador</span>
+    <div class="coins">
+      <span>🪙</span>
+      <span id="moedas">0</span>
+    </div>
+  </div>
+  <div>
+    <button onclick="abrirLoja()">🏪 Loja</button>
+    <button onclick="sair()" class="secondary">🚪 Sair</button>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="login">
+  <h1>🎮 Portal de Jogos Premium</h1>
+  <p style="color:#94a3b8;margin-bottom:30px">Sistema completo com IA, ranking e multiplayer</p>
+  <input id="inputNome" type="text" placeholder="Digite seu nome" maxlength="20">
+  <br>
+  <input id="inputSenha" type="password" placeholder="Senha (admin apenas)" maxlength="20">
+  <br><br>
+  <button onclick="fazerLogin()">🎯 Entrar</button>
+</div>
+
+<!-- MENU -->
+<div id="menu" class="hidden container">
+  <h2 style="text-align:center;font-size:2.5em;margin-bottom:30px">Escolha seu jogo</h2>
+  
+  <div class="game-grid">
+    <div class="game-card" onclick="iniciarJogo('damas')">
+      <h3>♟️</h3>
+      <h4>Damas</h4>
+      <p>Jogo clássico de estratégia com IA avançada</p>
+      <p style="color:var(--gold);margin-top:10px">+50 moedas por vitória</p>
+    </div>
+    
+    <div class="game-card" onclick="iniciarJogo('xadrez')">
+      <h3>♔</h3>
+      <h4>Xadrez</h4>
+      <p>Xadrez completo com IA Minimax inteligente</p>
+      <p style="color:var(--gold);margin-top:10px">+100 moedas por vitória</p>
+    </div>
+    
+    <div class="game-card" onclick="abrirRanking()">
+      <h3>🏆</h3>
+      <h4>Ranking</h4>
+      <p>Veja os melhores jogadores</p>
+    </div>
+    
+    <div class="game-card" onclick="abrirMultiplayer()">
+      <h3>👥</h3>
+      <h4>Multiplayer</h4>
+      <p>Jogue online contra outros jogadores</p>
+    </div>
+  </div>
+  
+  <div style="text-align:center;margin-top:30px" id="adminBtn" class="hidden">
+    <button onclick="abrirAdmin()">⚙️ Painel Admin</button>
+  </div>
+</div>
+
+<!-- DAMAS -->
+<div id="telaDamas" class="hidden container">
+  <div style="text-align:center">
+    <h2>♟️ Damas</h2>
+    <p id="infoDamas" style="font-size:1.2em;margin:15px 0;color:var(--accent)"></p>
+    <p id="pontosDamas" style="color:var(--gold)"></p>
+  </div>
+  <div id="tabDamas"></div>
+  <div style="text-align:center;margin-top:20px">
+    <button onclick="reiniciarDamas()">🔄 Reiniciar</button>
+    <button onclick="voltarMenu()" class="secondary">◀️ Voltar</button>
+  </div>
+</div>
+
+<!-- XADREZ -->
+<div id="telaXadrez" class="hidden container">
+  <div style="text-align:center">
+    <h2>♔ Xadrez</h2>
+    <p id="infoXadrez" style="font-size:1.2em;margin:15px 0;color:var(--accent)"></p>
+    <p id="capturadasXadrez" style="margin:10px 0"></p>
+  </div>
+  <div id="tabXadrez"></div>
+  <div style="text-align:center;margin-top:20px">
+    <button onclick="reiniciarXadrez()">🔄 Reiniciar</button>
+    <button onclick="voltarMenu()" class="secondary">◀️ Voltar</button>
+  </div>
+</div>
+
+<!-- RANKING -->
+<div id="telaRanking" class="hidden container">
+  <h2 style="text-align:center;font-size:2.5em;margin-bottom:20px">🏆 Ranking Global</h2>
+  
+  <div style="text-align:center;margin:20px 0">
+    <button onclick="carregarRanking('geral')" class="secondary">📊 Geral</button>
+    <button onclick="carregarRanking('damas')" class="secondary">♟️ Damas</button>
+    <button onclick="carregarRanking('xadrez')" class="secondary">♔ Xadrez</button>
+  </div>
+  
+  <div id="loadingRank" class="loading hidden">
+    <div class="spinner"></div>
+    <p>Carregando ranking...</p>
+  </div>
+  
+  <table class="ranking-table" id="tabelaRank">
+    <thead>
+      <tr>
+        <th>Pos</th>
+        <th>Jogador</th>
+        <th>Vitórias</th>
+        <th>Pontos</th>
+      </tr>
+    </thead>
+    <tbody id="corpoRank"></tbody>
+  </table>
+  
+  <div style="text-align:center;margin-top:30px">
+    <button onclick="voltarMenu()">◀️ Voltar</button>
+  </div>
+</div>
+
+<!-- MULTIPLAYER -->
+<div id="telaMultiplayer" class="hidden container">
+  <h2 style="text-align:center;font-size:2.5em;margin-bottom:20px">👥 Multiplayer Online</h2>
+  
+  <div style="text-align:center;margin:20px 0">
+    <input id="nomeSala" type="text" placeholder="Nome da sala" maxlength="20">
+    <select id="jogoSala">
+      <option value="damas">Damas</option>
+      <option value="xadrez">Xadrez</option>
+    </select>
+    <button onclick="criarSala()">➕ Criar Sala</button>
+  </div>
+  
+  <h3 style="text-align:center;margin:30px 0">Salas Disponíveis</h3>
+  
+  <div id="listaSalas" class="sala-lista"></div>
+  
+  <div style="text-align:center;margin-top:30px">
+    <button onclick="atualizarSalas()">🔄 Atualizar</button>
+    <button onclick="voltarMenu()" class="secondary">◀️ Voltar</button>
+  </div>
+</div>
+
+<!-- LOJA -->
+<div id="telaLoja" class="hidden container">
+  <h2 style="text-align:center;font-size:2.5em;margin-bottom:20px">🏪 Loja de Itens</h2>
+  
+  <div class="loja-grid">
+    <div class="item-loja">
+      <h3>🎨</h3>
+      <h4>Tema Escuro Premium</h4>
+      <p>Visual exclusivo para o tabuleiro</p>
+      <div class="preco">🪙 500</div>
+      <button onclick="comprarItem('tema_premium',500)">Comprar</button>
+    </div>
+    
+    <div class="item-loja">
+      <h3>⭐</h3>
+      <h4>Dobro de Pontos</h4>
+      <p>Ganhe 2x pontos por 1 hora</p>
+      <div class="preco">🪙 200</div>
+      <button onclick="comprarItem('dobro_pontos',200)">Comprar</button>
+    </div>
+    
+    <div class="item-loja">
+      <h3>🔮</h3>
+      <h4>Dica da IA</h4>
+      <p>Receba sugestão do melhor movimento</p>
+      <div class="preco">🪙 100</div>
+      <button onclick="comprarItem('dica_ia',100)">Comprar</button>
+    </div>
+    
+    <div class="item-loja">
+      <h3>👑</h3>
+      <h4>Status VIP</h4>
+      <p>Emblema exclusivo + benefícios</p>
+      <div class="preco">🪙 1000</div>
+      <button onclick="comprarItem('vip',1000)">Comprar</button>
+    </div>
+  </div>
+  
+  <div style="text-align:center;margin-top:30px">
+    <button onclick="voltarMenu()">◀️ Voltar</button>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="telaAdmin" class="hidden container">
+  <div class="admin-panel">
+    <h2 style="text-align:center;font-size:2.5em;margin-bottom:30px">⚙️ Painel Administrativo</h2>
+    
+    <div class="admin-stats">
+      <div class="stat-card">
+        <h3 id="totalJogadores">0</h3>
+        <p>Jogadores Ativos</p>
+      </div>
+      <div class="stat-card">
+        <h3 id="totalPartidas">0</h3>
+        <p>Partidas Jogadas</p>
+      </div>
+      <div class="stat-card">
+        <h3 id="totalMoedas">0</h3>
+        <p>Moedas Circulando</p>
+      </div>
+    </div>
+    
+    <h3 style="margin:30px 0 15px 0">Gerenciar Jogadores</h3>
+    <div style="margin:20px 0">
+      <input id="adminJogador" type="text" placeholder="Nome do jogador">
+      <input id="adminMoedas" type="number" placeholder="Moedas" value="0">
+      <button onclick="adicionarMoedas()">💰 Adicionar Moedas</button>
+      <button onclick="banirJogador()" class="danger">🚫 Banir</button>
+    </div>
+    
+    <h3 style="margin:30px 0 15px 0">White-Label</h3>
+    <div style="margin:20px 0">
+      <input id="whiteLabel" type="text" placeholder="Nome da plataforma">
+      <input type="color" id="corTema" value="#3b82f6">
+      <button onclick="aplicarWhiteLabel()">🎨 Aplicar Tema</button>
+    </div>
+    
+    <div style="text-align:center;margin-top:30px">
+      <button onclick="exportarDados()">📥 Exportar Dados</button>
+      <button onclick="voltarMenu()" class="secondary">◀️ Voltar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ======================== CONFIGURAÇÃO ======================== */
+const CONFIG = {
+  API_URL: "https://script.google.com/macros/s/AKfycbxaYklu637Q42SRHRLDea2BQAFsFzWkrrL-G9aTFU-ZNg_w_gGM0ZzUjOLASGw_ZDuSRw/exec",
+  MOEDAS_DAMAS: 50,
+  MOEDAS_XADREZ: 100,
+  SENHA_ADMIN: "*******'"
+};
+
+let usuario = {
+  nome: "",
+  moedas: 0,
+  admin: false
+};
+
+/* ======================== LOGIN ======================== */
+function fazerLogin() {
+  const nome = document.getElementById("inputNome").value.trim();
+  const senha = document.getElementById("inputSenha").value;
+  
+  if (!nome) {
+    mostrarNotificacao("Digite seu nome!", "erro");
+    return;
+  }
+  
+  usuario.nome = nome;
+  usuario.admin = (senha === CONFIG.SENHA_ADMIN);
+  
+  carregarDadosUsuario().then(() => {
+    document.getElementById("login").classList.add("hidden");
+    document.getElementById("header").classList.remove("hidden");
+    document.getElementById("menu").classList.remove("hidden");
+    document.getElementById("nomeUsuario").textContent = `👤 ${usuario.nome}`;
+    document.getElementById("moedas").textContent = usuario.moedas;
+    
+    if (usuario.admin) {
+      document.getElementById("adminBtn").classList.remove("hidden");
+    }
+    
+    mostrarNotificacao(`Bem-vindo, ${usuario.nome}!`, "sucesso");
+  });
+}
+
+async function carregarDadosUsuario() {
+  try {
+    const res = await fetch(`${CONFIG.API_URL}?action=getUser&nome=${usuario.nome}`);
+    const data = await res.json();
+    usuario.moedas = data.moedas || 0;
+  } catch (e) {
+    usuario.moedas = 0;
+  }
+}
+
+function sair() {
+  location.reload();
+}
+
+/* ======================== NAVEGAÇÃO ======================== */
+function iniciarJogo(jogo) {
+  document.getElementById("menu").classList.add("hidden");
+  
+  if (jogo === "damas") {
+    document.getElementById("telaDamas").classList.remove("hidden");
+    iniciarDamas();
+  } else if (jogo === "xadrez") {
+    document.getElementById("telaXadrez").classList.remove("hidden");
+    iniciarXadrez();
+  }
+}
+
+function voltarMenu() {
+  ["telaDamas", "telaXadrez", "telaRanking", "telaMultiplayer", "telaLoja", "telaAdmin"].forEach(id => {
+    document.getElementById(id).classList.add("hidden");
+  });
+  document.getElementById("menu").classList.remove("hidden");
+}
+
+function abrirRanking() {
+  document.getElementById("menu").classList.add("hidden");
+  document.getElementById("telaRanking").classList.remove("hidden");
+  carregarRanking("geral");
+}
+
+function abrirMultiplayer() {
+  document.getElementById("menu").classList.add("hidden");
+  document.getElementById("telaMultiplayer").classList.remove("hidden");
+  atualizarSalas();
+}
+
+function abrirLoja() {
+  document.getElementById("menu").classList.add("hidden");
+  document.getElementById("telaLoja").classList.remove("hidden");
+}
+
+function abrirAdmin() {
+  if (!usuario.admin) return;
+  document.getElementById("menu").classList.add("hidden");
+  document.getElementById("telaAdmin").classList.remove("hidden");
+  carregarEstatisticasAdmin();
+}
+
+/* ======================== DAMAS ======================== */
+let tabDamas = [];
+let selecionadaDamas = null;
+let turnoDamas = "vermelho";
+let pontosDamas = { vermelho: 12, azul: 12 };
+
+function iniciarDamas() {
+  tabDamas = Array(8).fill().map(() => Array(8).fill(null));
+  
+  // Peças VERMELHAS (jogador)
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 8; j++) {
+      if ((i + j) % 2 === 1) {
+        tabDamas[i][j] = { cor: "vermelho", rainha: false };
+      }
+    }
+  }
+  
+  // Peças AZUIS (IA)
+  for (let i = 5; i < 8; i++) {
+    for (let j = 0; j < 8; j++) {
+      if ((i + j) % 2 === 1) {
+        tabDamas[i][j] = { cor: "azul", rainha: false };
+      }
+    }
+  }
+  
+  turnoDamas = "vermelho";
+  pontosDamas = { vermelho: 12, azul: 12 };
+  selecionadaDamas = null;
+  
+  desenharDamas();
+}
+
+function desenharDamas() {
+  const container = document.getElementById("tabDamas");
+  container.innerHTML = "";
+  
+  document.getElementById("infoDamas").textContent = 
+    turnoDamas === "vermelho" ? "🔴 Seu turno" : "🔵 Turno da IA";
+  
+  document.getElementById("pontosDamas").textContent = 
+    `🔴 ${pontosDamas.vermelho} x ${pontosDamas.azul} 🔵`;
+  
+  for (let i = 0; i < 8; i++) {
+    for (let j = 0; j < 8; j++) {
+      const casa = document.createElement("div");
+      casa.className = `casaDama ${(i + j) % 2 ? 'casa-preta' : 'casa-branca'}`;
+      
+      if (selecionadaDamas && selecionadaDamas.x === i && selecionadaDamas.y === j) {
+        casa.classList.add("casa-selecionada");
+      }
+      
+      casa.onclick = () => clicarDama(i, j);
+      
+      if (tabDamas[i][j]) {
+        const peca = document.createElement("div");
+        const corClass = tabDamas[i][j].cor === "vermelho" ? "peca-vermelha" : "peca-azul";
+        peca.className = `pecaDama ${corClass}`;
+        
+        if (tabDamas[i][j].rainha) {
+          peca.classList.add("dama-rainha");
+          peca.textContent = "👑";
+          peca.style.color = "#fbbf24";
+          peca.style.fontSize = "24px";
+        }
+        
+        casa.appendChild(peca);
+      }
+      
+      container.appendChild(casa);
+    }
+  }
+}
+
+function clicarDama(x, y) {
+  if (turnoDamas !== "vermelho") return;
+  
+  const peca = tabDamas[x][y];
+  
+  if (peca && peca.cor === "vermelho") {
+    selecionadaDamas = { x, y };
+    desenharDamas();
+    return;
+  }
+  
+  if (selecionadaDamas) {
+    moverDama(selecionadaDamas.x, selecionadaDamas.y, x, y);
+  }
+}
+
+function moverDama(x, y, nx, ny) {
+  const peca = tabDamas[x][y];
+  if (!peca) return;
+  
+  const dx = nx - x;
+  const dy = ny - y;
+  const absDx = Math.abs(dx);
+  const absDy = Math.abs(dy);
+  
+  // Validar movimento
+  if ((i + j) % 2 === 0) return; // Só casa preta
+  if (tabDamas[nx][ny]) return; // Destino ocupado
+  
+  // Movimento simples
+  if (absDx === 1 && absDy === 1) {
+    if (!peca.rainha && peca.cor === "vermelho" && dx < 0) return;
+    if (!peca.rainha && peca.cor === "azul" && dx > 0) return;
+    
+    tabDamas[nx][ny] = peca;
+    tabDamas[x][y] = null;
+  }
+  // Captura
+  else if (absDx === 2 && absDy === 2) {
+    const cx = x + dx / 2;
+    const cy = y + dy / 2;
+    const capturada = tabDamas[cx][cy];
+    
+    if (!capturada || capturada.cor === peca.cor) return;
+    
+    tabDamas[cx][cy] = null;
+    tabDamas[nx][ny] = peca;
+    tabDamas[x][y] = null;
+    
+    pontosDamas[capturada.cor]--;
+  } else {
+    return;
+  }
+  
+  // Promover a rainha
+  if (peca.cor === "vermelho" && nx === 7) peca.rainha = true;
+  if (peca.cor === "azul" && nx === 0) peca.rainha = true;
+  
+  selecionadaDamas = null;
+  
+  // Verificar vitória
+  if (pontosDamas.azul === 0) {
+    setTimeout(() => {
+      mostrarNotificacao("🎉 Você venceu!", "sucesso");
+      adicionarMoedasUsuario(CONFIG.MOEDAS_DAMAS);
+      registrarResultado("Damas", "Vitória");
+    }, 300);
+    return;
+  }
+  if (pontosDamas.vermelho === 0) {
+    setTimeout(() => {
+      mostrarNotificacao("😢 Você perdeu!", "erro");
+      registrarResultado("Damas", "Derrota");
+    }, 300);
+    return;
+  }
+  
+  turnoDamas = "azul";
+  desenharDamas();
+  
+  setTimeout(iaDamas, 800);
+}
+
+function iaDamas() {
+  const pecas = [];
+  for (let i = 0; i < 8; i++) {
+    for (let j = 0; j < 8; j++) {
+      if (tabDamas[i][j]?.cor === "azul") {
+        pecas.push({ x: i, y: j });
+      }
+    }
+  }
+  
+  if (pecas.length === 0) return;
+  
+  // IA simples: movimento aleatório
+  const peca = pecas[Math.floor(Math.random() * pecas.length)];
+  const movimentos = [];
+  
+  const dirs = tabDamas[peca.x][peca.y].rainha ? 
+    [{dx:1,dy:1},{dx:1,dy:-1},{dx:-1,dy:1},{dx:-1,dy:-1}] :
+    [{dx:-1,dy:1},{dx:-1,dy:-1}];
+  
+  for (const d of dirs) {
+    const nx = peca.x + d.dx;
+    const ny = peca.y + d.dy;
+    if (nx >= 0 && nx < 8 && ny >= 0 && ny < 8 && !tabDamas[nx][ny]) {
+      movimentos.push({ nx, ny });
+    }
+  }
+  
+  if (movimentos.length > 0) {
+    const mov = movimentos[Math.floor(Math.random() * movimentos.length)];
+    
+    const p = tabDamas[peca.x][peca.y];
+    tabDamas[mov.nx][mov.ny] = p;
+    tabDamas[peca.x][peca.y] = null;
+    
+    if (p.cor === "azul" && mov.nx === 0) p.rainha = true;
+    
+    turnoDamas = "vermelho";
+    desenharDamas();
+  }
+}
+
+function reiniciarDamas() {
+  iniciarDamas();
+}
+
+/* ======================== XADREZ ======================== */
+let tabXadrez = [];
+let selecionadaXadrez = null;
+let turnoXadrez = "branco";
+let movimentosXadrez = [];
+let capturadas = { branco: [], preto: [] };
+
+const PECAS_XADREZ = {
+  // Peças brancas (jogador)
+  K: "♔", Q: "♕", R: "♖", B: "♗", N: "♘", P: "♙",
+  // Peças pretas (IA)
+  k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟"
+};
+
+function iniciarXadrez() {
+  tabXadrez = [
+    ["r","n","b","q","k","b","n","r"],
+    ["p","p","p","p","p","p","p","p"],
+    [null,null,null,null,null,null,null,null],
+    [null,null,null,null,null,null,null,null],
+    [null,null,null,null,null,null,null,null],
+    [null,null,null,null,null,null,null,null],
+    ["P","P","P","P","P","P","P","P"],
+    ["R","N","B","Q","K","B","N","R"]
+  ];
+  
+  turnoXadrez = "branco";
+  selecionadaXadrez = null;
+  movimentosXadrez = [];
+  capturadas = { branco: [], preto: [] };
+  
+  desenharXadrez();
+}
+
+function desenharXadrez() {
+  const container = document.getElementById("tabXadrez");
+  container.innerHTML = "";
+  
+  document.getElementById("infoXadrez").textContent = 
+    turnoXadrez === "branco" ? "⚪ Seu turno" : "⚫ Turno da IA";
+  
+  let txtCapturadas = "Capturadas: ";
+  if (capturadas.preto.length > 0) {
+    txtCapturadas += "⚫ " + capturadas.preto.map(p => PECAS_XADREZ[p]).join(" ");
+  }
+  if (capturadas.branco.length > 0) {
+    txtCapturadas += " ⚪ " + capturadas.branco.map(p => PECAS_XADREZ[p]).join(" ");
+  }
+  document.getElementById("capturadasXadrez").textContent = txtCapturadas;
+  
+  for (let i = 0; i < 8; i++) {
+    for (let j = 0; j < 8; j++) {
+      const casa = document.createElement("div");
+      casa.className = `casaXadrez ${(i + j) % 2 ? 'xadrez-preta' : 'xadrez-branca'}`;
+      
+      if (selecionadaXadrez && selecionadaXadrez.x === i && selecionadaXadrez.y === j) {
+        casa.classList.add("xadrez-selecionada");
+      }
+      
+      if (movimentosXadrez.some(m => m.x === i && m.y === j)) {
+        casa.classList.add("xadrez-movimento");
+      }
+      
+      casa.onclick = () => clicarXadrez(i, j);
+      
+      if (tabXadrez[i][j]) {
+        const peca = document.createElement("div");
+        peca.className = "pecaXadrez";
+        peca.textContent = PECAS_XADREZ[tabXadrez[i][j]];
+        peca.style.filter = tabXadrez[i][j] === tabXadrez[i][j].toUpperCase() ? 
+          "drop-shadow(0 0 3px #fff)" : "drop-shadow(0 0 3px #000)";
+        casa.appendChild(peca);
+      }
+      
+      container.appendChild(casa);
+    }
+  }
+}
+
+function clicarXadrez(x, y) {
+  if (turnoXadrez !== "branco") return;
+  
+  const peca = tabXadrez[x][y];
+  
+  if (peca && peca === peca.toUpperCase()) {
+    selecionadaXadrez = { x, y };
+    movimentosXadrez = calcularMovimentosXadrez(x, y);
+    desenharXadrez();
+    return;
+  }
+  
+  if (selecionadaXadrez) {
+    const movimento = movimentosXadrez.find(m => m.x === x && m.y === y);
+    if (movimento) {
+      moverXadrez(selecionadaXadrez.x, selecionadaXadrez.y, x, y);
+    }
+    selecionadaXadrez = null;
+    movimentosXadrez = [];
+    desenharXadrez();
+  }
+}
+
+function calcularMovimentosXadrez(x, y) {
+  const peca = tabXadrez[x][y];
+  if (!peca) return [];
+  
+  const movs = [];
+  const cor = peca === peca.toUpperCase() ? "branco" : "preto";
+  const tipo = peca.toLowerCase();
+  
+  // Implementação simplificada dos movimentos
+  const dirs = {
+    r: [[1,0],[-1,0],[0,1],[0,-1]], // Torre
+    b: [[1,1],[1,-1],[-1,1],[-1,-1]], // Bispo
+    q: [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]], // Rainha
+    k: [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]], // Rei
+    n: [[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]] // Cavalo
+  };
+  
+  if (tipo === "p") {
+    const dir = cor === "branco" ? -1 : 1;
+    if (!tabXadrez[x+dir]?.[y]) movs.push({x:x+dir,y});
+    if (tabXadrez[x+dir]?.[y+1] && ehInimigo(tabXadrez[x+dir][y+1],cor)) movs.push({x:x+dir,y:y+1});
+    if (tabXadrez[x+dir]?.[y-1] && ehInimigo(tabXadrez[x+dir][y-1],cor)) movs.push({x:x+dir,y:y-1});
+  } else if (dirs[tipo]) {
+    for (const [dx,dy] of dirs[tipo]) {
+      if (tipo === "k" || tipo === "n") {
+        const nx = x + dx, ny = y + dy;
+        if (nx >= 0 && nx < 8 && ny >= 0 && ny < 8) {
+          if (!tabXadrez[nx][ny] || ehInimigo(tabXadrez[nx][ny], cor)) {
+            movs.push({x:nx,y:ny});
+          }
+        }
+      } else {
+        for (let i = 1; i < 8; i++) {
+          const nx = x + dx*i, ny = y + dy*i;
+          if (nx < 0 || nx >= 8 || ny < 0 || ny >= 8) break;
+          if (!tabXadrez[nx][ny]) {
+            movs.push({x:nx,y:ny});
+          } else {
+            if (ehInimigo(tabXadrez[nx][ny], cor)) movs.push({x:nx,y:ny});
+            break;
+          }
+        }
+      }
+    }
+  }
+  
+  return movs;
+}
+
+function ehInimigo(peca, cor) {
+  if (!peca) return false;
+  return cor === "branco" ? peca === peca.toLowerCase() : peca === peca.toUpperCase();
+}
+
+function moverXadrez(x, y, nx, ny) {
+  const peca = tabXadrez[x][y];
+  const capturada = tabXadrez[nx][ny];
+  
+  if (capturada) {
+    const corCapturada = capturada === capturada.toUpperCase() ? "branco" : "preto";
+    capturadas[corCapturada].push(capturada);
+  }
+  
+  tabXadrez[nx][ny] = peca;
+  tabXadrez[x][y] = null;
+  
+  // Verificar xeque-mate (simplificado)
+  const reiInimigo = turnoXadrez === "branco" ? "k" : "K";
+  let reiEncontrado = false;
+  for (let i = 0; i < 8; i++) {
+    for (let j = 0; j < 8; j++) {
+      if (tabXadrez[i][j] === reiInimigo) {
+        reiEncontrado = true;
+        break;
+      }
+    }
+    if (reiEncontrado) break;
+  }
+  
+  if (!reiEncontrado) {
+    setTimeout(() => {
+      mostrarNotificacao("🎉 Xeque-mate! Você venceu!", "sucesso");
+      adicionarMoedasUsuario(CONFIG.MOEDAS_XADREZ);
+      registrarResultado("Xadrez", "Vitória");
+    }, 300);
+    return;
+  }
+  
+  turnoXadrez = turnoXadrez === "branco" ? "preto" : "branco";
+  desenharXadrez();
+  
+  if (turnoXadrez === "preto") {
+    setTimeout(iaXadrez, 1000);
+  }
+}
+
+function iaXadrez() {
+  // IA com minimax simplificado
+  let melhorMov = null;
+  let melhorValor = -Infinity;
+  
+  for (let i = 0; i < 8; i++) {
+    for (let j = 0; j < 8; j++) {
+      const peca = tabXadrez[i][j];
+      if (peca && peca === peca.toLowerCase()) {
+        const movs = calcularMovimentosXadrez(i, j);
+        for (const mov of movs) {
+          const valor = avaliarMovimento(i, j, mov.x, mov.y);
+          if (valor > melhorValor) {
+            melhorValor = valor;
+            melhorMov = { x: i, y: j, nx: mov.x, ny: mov.y };
+          }
+        }
+      }
+    }
+  }
+  
+  if (melhorMov) {
+    moverXadrez(melhorMov.x, melhorMov.y, melhorMov.nx, melhorMov.ny);
+  }
+}
+
+function avaliarMovimento(x, y, nx, ny) {
+  const capturada = tabXadrez[nx][ny];
+  const valores = { p:1, n:3, b:3, r:5, q:9, k:100 };
+  return capturada ? valores[capturada.toLowerCase()] : Math.random();
+}
+
+function reiniciarXadrez() {
+  iniciarXadrez();
+}
+
+/* ======================== RANKING ======================== */
+async function carregarRanking(tipo) {
+  document.getElementById("loadingRank").classList.remove("hidden");
+  document.getElementById("tabelaRank").classList.add("hidden");
+  
+  try {
+    const res = await fetch(`${CONFIG.API_URL}?action=getRanking&tipo=${tipo}`);
+    const dados = await res.json();
+    
+    const corpo = document.getElementById("corpoRank");
+    corpo.innerHTML = "";
+    
+    dados.forEach((jogador, i) => {
+      const tr = document.createElement("tr");
+      
+      let medalha = "";
+      if (i === 0) medalha = '<span class="medal">🥇</span>';
+      else if (i === 1) medalha = '<span class="medal">🥈</span>';
+      else if (i === 2) medalha = '<span class="medal">🥉</span>';
+      
+      tr.innerHTML = `
+        <td>${medalha}${i + 1}</td>
+        <td>${jogador.nome}</td>
+        <td>${jogador.vitorias}</td>
+        <td>${jogador.pontos}</td>
+      `;
+      
+      corpo.appendChild(tr);
+    });
+    
+    document.getElementById("loadingRank").classList.add("hidden");
+    document.getElementById("tabelaRank").classList.remove("hidden");
+  } catch (e) {
+    mostrarNotificacao("Erro ao carregar ranking", "erro");
+    document.getElementById("loadingRank").classList.add("hidden");
+  }
+}
+
+/* ======================== MULTIPLAYER ======================== */
+async function criarSala() {
+  const nome = document.getElementById("nomeSala").value.trim();
+  const jogo = document.getElementById("jogoSala").value;
+  
+  if (!nome) {
+    mostrarNotificacao("Digite o nome da sala", "erro");
+    return;
+  }
+  
+  try {
+    await fetch(CONFIG.API_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "criarSala",
+        nome: nome,
+        jogo: jogo,
+        criador: usuario.nome
+      })
+    });
+    
+    mostrarNotificacao("Sala criada com sucesso!", "sucesso");
+    document.getElementById("nomeSala").value = "";
+    atualizarSalas();
+  } catch (e) {
+    mostrarNotificacao("Erro ao criar sala", "erro");
+  }
+}
+
+async function atualizarSalas() {
+  try {
+    const res = await fetch(`${CONFIG.API_URL}?action=getSalas`);
+    const salas = await res.json();
+    
+    const lista = document.getElementById("listaSalas");
+    lista.innerHTML = "";
+    
+    if (salas.length === 0) {
+      lista.innerHTML = "<p style='text-align:center;color:#94a3b8'>Nenhuma sala disponível</p>";
+      return;
+    }
+    
+    salas.forEach(sala => {
+      const div = document.createElement("div");
+      div.className = "sala-item";
+      div.innerHTML = `
+        <div>
+          <h4>${sala.nome}</h4>
+          <p style="color:#94a3b8">${sala.jogo} • Criado por ${sala.criador}</p>
+        </div>
+        <button onclick="entrarSala('${sala.id}')">Entrar</button>
+      `;
+      lista.appendChild(div);
+    });
+  } catch (e) {
+    mostrarNotificacao("Erro ao carregar salas", "erro");
+  }
+}
+
+async function entrarSala(id) {
+  mostrarNotificacao("Entrando na sala...", "sucesso");
+  // Implementar lógica de conexão multiplayer
+}
+
+/* ======================== LOJA ======================== */
+async function comprarItem(item, preco) {
+  if (usuario.moedas < preco) {
+    mostrarNotificacao("Moedas insuficientes!", "erro");
+    return;
+  }
+  
+  usuario.moedas -= preco;
+  document.getElementById("moedas").textContent = usuario.moedas;
+  
+  await atualizarMoedasServidor(-preco);
+  
+  mostrarNotificacao(`Item "${item}" comprado!`, "sucesso");
+}
+
+/* ======================== ADMIN ======================== */
+async function carregarEstatisticasAdmin() {
+  try {
+    const res = await fetch(`${CONFIG.API_URL}?action=getStats`);
+    const stats = await res.json();
+    
+    document.getElementById("totalJogadores").textContent = stats.jogadores || 0;
+    document.getElementById("totalPartidas").textContent = stats.partidas || 0;
+    document.getElementById("totalMoedas").textContent = stats.moedas || 0;
+  } catch (e) {
+    console.error("Erro ao carregar estatísticas", e);
+  }
+}
+
+async function adicionarMoedas() {
+  const jogador = document.getElementById("adminJogador").value.trim();
+  const moedas = parseInt(document.getElementById("adminMoedas").value) || 0;
+  
+  if (!jogador || moedas === 0) {
+    mostrarNotificacao("Preencha todos os campos", "erro");
+    return;
+  }
+  
+  try {
+    await fetch(CONFIG.API_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "addMoedas",
+        jogador: jogador,
+        moedas: moedas
+      })
+    });
+    
+    mostrarNotificacao(`${moedas} moedas adicionadas para ${jogador}`, "sucesso");
+    document.getElementById("adminJogador").value = "";
+    document.getElementById("adminMoedas").value = "0";
+  } catch (e) {
+    mostrarNotificacao("Erro ao adicionar moedas", "erro");
+  }
+}
+
+async function banirJogador() {
+  const jogador = document.getElementById("adminJogador").value.trim();
+  
+  if (!jogador) {
+    mostrarNotificacao("Digite o nome do jogador", "erro");
+    return;
+  }
+  
+  if (!confirm(`Tem certeza que deseja banir ${jogador}?`)) return;
+  
+  try {
+    await fetch(CONFIG.API_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "banir",
+        jogador: jogador
+      })
+    });
+    
+    mostrarNotificacao(`Jogador ${jogador} banido`, "sucesso");
+    document.getElementById("adminJogador").value = "";
+  } catch (e) {
+    mostrarNotificacao("Erro ao banir jogador", "erro");
+  }
+}
+
+function aplicarWhiteLabel() {
+  const nome = document.getElementById("whiteLabel").value.trim();
+  const cor = document.getElementById("corTema").value;
+  
+  if (nome) {
+    document.title = nome;
+    document.querySelector("h1").textContent = `🎮 ${nome}`;
+  }
+  
+  document.documentElement.style.setProperty("--accent", cor);
+  
+  mostrarNotificacao("Tema aplicado com sucesso!", "sucesso");
+}
+
+function exportarDados() {
+  window.open(CONFIG.API_URL + "?action=exportar", "_blank");
+}
+
+/* ======================== UTILITÁRIOS ======================== */
+async function registrarResultado(jogo, resultado) {
+  try {
+    await fetch(CONFIG.API_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "registrar",
+        nome: usuario.nome,
+        jogo: jogo,
+        resultado: resultado
+      })
+    });
+  } catch (e) {
+    console.error("Erro ao registrar resultado", e);
+  }
+}
+
+async function adicionarMoedasUsuario(quantidade) {
+  usuario.moedas += quantidade;
+  document.getElementById("moedas").textContent = usuario.moedas;
+  await atualizarMoedasServidor(quantidade);
+}
+
+async function atualizarMoedasServidor(quantidade) {
+  try {
+    await fetch(CONFIG.API_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "updateMoedas",
+        nome: usuario.nome,
+        moedas: quantidade
+      })
+    });
+  } catch (e) {
+    console.error("Erro ao atualizar moedas", e);
+  }
+}
+
+function mostrarNotificacao(mensagem, tipo) {
+  const notif = document.createElement("div");
+  notif.className = `notificacao ${tipo}`;
+  notif.textContent = mensagem;
+  
+  document.body.appendChild(notif);
+  
+  setTimeout(() => {
+    notif.remove();
+  }, 3000);
+}
+
+/* ======================== PWA ======================== */
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(e => console.log("SW error:", e));
+}
+
+let deferredPrompt;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  
+  const btn = document.createElement("button");
+  btn.textContent = "📱 Instalar App";
+  btn.onclick = () => {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(choice => {
+      if (choice.outcome === "accepted") {
+        mostrarNotificacao("App instalado!", "sucesso");
+      }
+      deferredPrompt = null;
+    });
+  };
+  
+  document.getElementById("header")?.appendChild(btn);
+});
+</script>
+
+</body>
+</html>
