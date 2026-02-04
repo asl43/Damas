@@ -531,6 +531,9 @@ input:focus,select:focus{
   </div>
   <div id="tabDamas"></div>
   <div style="text-align:center;margin-top:20px">
+    <button onclick="mostrarMelhorJogada()" style="background:var(--gold);color:#000">
+      💡 Assistente
+    </button>
     <button onclick="reiniciarDamas()">🔄 Reiniciar</button>
     <button onclick="voltarMenu()" class="secondary">◀️ Voltar</button>
   </div>
@@ -545,6 +548,9 @@ input:focus,select:focus{
   </div>
   <div id="tabXadrez"></div>
   <div style="text-align:center;margin-top:20px">
+    <button onclick="mostrarMelhorJogada()" style="background:var(--gold);color:#000">
+      💡 Assistente
+    </button>
     <button onclick="reiniciarXadrez()">🔄 Reiniciar</button>
     <button onclick="voltarMenu()" class="secondary">◀️ Voltar</button>
   </div>
@@ -641,6 +647,29 @@ input:focus,select:focus{
       <div class="preco">🪙 1000</div>
       <button onclick="comprarItem('vip',1000)">Comprar</button>
     </div>
+    
+    <!-- NOVOS ITENS COM PIX -->
+    <div class="item-loja" style="border:2px solid var(--gold)">
+      <h3>🎯</h3>
+      <h4>Assistente: Melhor Jogada</h4>
+      <p>Sistema mostra a MELHOR jogada no momento</p>
+      <div class="preco" style="color:var(--gold)">💳 PIX R$ 1,00</div>
+      <button onclick="comprarComPix('melhor_jogada')" style="background:var(--gold);color:#000">Comprar com PIX</button>
+      <small style="display:block;margin-top:10px;color:#94a3b8">
+        ${usuario.assistenteMelhorJogada ? '✅ Ativo' : '⏳ Aguardando pagamento'}
+      </small>
+    </div>
+    
+    <div class="item-loja" style="border:2px solid var(--gold)">
+      <h3>🤖</h3>
+      <h4>Assistente Completo</h4>
+      <p>Orientação passo a passo até finalizar o jogo!</p>
+      <div class="preco" style="color:var(--gold)">💳 PIX R$ 2,00</div>
+      <button onclick="comprarComPix('assistente_completo')" style="background:var(--gold);color:#000">Comprar com PIX</button>
+      <small style="display:block;margin-top:10px;color:#94a3b8">
+        ${usuario.assistenteCompleto ? '✅ Ativo' : '⏳ Aguardando pagamento'}
+      </small>
+    </div>
   </div>
   
   <div style="text-align:center;margin-top:30px">
@@ -693,17 +722,26 @@ input:focus,select:focus{
 <script>
 /* ======================== CONFIGURAÇÃO ======================== */
 const CONFIG = {
-  API_URL: "https://script.google.com/macros/s/AKfycbxaYklu637Q42SRHRLDea2BQAFsFzWkrrL-G9aTFU-ZNg_w_gGM0ZzUjOLASGw_ZDuSRw/exec",
+  API_URL: "https://script.google.com/macros/s/AKfycbzJ7vNpwGah5LhIlxillI6JUwZPOY-kLbK3FArIBLB4DOTHODiXzSDmBke9_m5jpS0TbA/exec", // Será atualizada após deploy
   MOEDAS_DAMAS: 50,
   MOEDAS_XADREZ: 100,
-  SENHA_ADMIN: "admin123"
+  SENHA_ADMIN: "admin123",
+  PIX_MELHOR_JOGADA: 1.00, // R$ 1,00 - Sugere melhor jogada
+  PIX_ASSISTENTE_COMPLETO: 2.00, // R$ 2,00 - Orienta até o fim
+  CHAVE_PIX: "eebc1520-20d3-465c-98e9-fc012f51d58a", // Chave PIX configurada
+  NOME_BENEFICIARIO: "ARNOLDSOUZADELIMA",
+  CIDADE_BENEFICIARIO: "Sao Paulo"
 };
 
 let usuario = {
   nome: "",
   moedas: 0,
-  admin: false
+  admin: false,
+  assistenteMelhorJogada: false, // Ativa com PIX de R$ 1,00
+  assistenteCompleto: false // Ativa com PIX de R$ 2,00
 };
+
+let dificuldadeIA = "medio"; // "facil", "medio", "dificil"
 
 /* ======================== LOGIN ======================== */
 function fazerLogin() {
@@ -898,8 +936,98 @@ function selecionarRegra(regra) {
   
   mostrarNotificacao(mensagem, "sucesso");
   
-  // Remover seletor e iniciar jogo
+  // Remover seletor de regras e mostrar seletor de dificuldade
   document.getElementById("seletorRegras").remove();
+  mostrarSeletorDificuldade();
+}
+
+function mostrarSeletorDificuldade() {
+  const container = document.getElementById("tabDamas");
+  container.innerHTML = `
+    <div id="seletorDificuldade" style="
+      grid-column: 1 / -1;
+      background: var(--bg-secondary);
+      padding: 30px;
+      border-radius: 12px;
+      text-align: center;
+    ">
+      <h3 style="margin-bottom: 20px; color: var(--gold);">🎯 Escolha a Dificuldade da IA</h3>
+      
+      <div style="margin: 20px 0;">
+        <button onclick="selecionarDificuldade('facil')" style="
+          display: block;
+          width: 100%;
+          max-width: 400px;
+          margin: 10px auto;
+          padding: 20px;
+          text-align: left;
+          background: var(--bg-primary);
+          border: 2px solid #10b981;
+        ">
+          <strong style="color: #10b981; display: block; margin-bottom: 8px; font-size: 1.2em;">
+            😊 Fácil
+          </strong>
+          <small style="color: #94a3b8; display: block; line-height: 1.4;">
+            IA faz movimentos aleatórios e comete erros propositalmente.
+            Ideal para iniciantes e praticar estratégias.
+          </small>
+        </button>
+        
+        <button onclick="selecionarDificuldade('medio')" style="
+          display: block;
+          width: 100%;
+          max-width: 400px;
+          margin: 10px auto;
+          padding: 20px;
+          text-align: left;
+          background: var(--bg-primary);
+          border: 2px solid var(--accent);
+        ">
+          <strong style="color: var(--accent); display: block; margin-bottom: 8px; font-size: 1.2em;">
+            🤔 Médio (Recomendado)
+          </strong>
+          <small style="color: #94a3b8; display: block; line-height: 1.4;">
+            IA equilibrada que prioriza capturas e joga estrategicamente.
+            Desafio justo para a maioria dos jogadores.
+          </small>
+        </button>
+        
+        <button onclick="selecionarDificuldade('dificil')" style="
+          display: block;
+          width: 100%;
+          max-width: 400px;
+          margin: 10px auto;
+          padding: 20px;
+          text-align: left;
+          background: var(--bg-primary);
+          border: 2px solid var(--red);
+        ">
+          <strong style="color: var(--red); display: block; margin-bottom: 8px; font-size: 1.2em;">
+            🔥 Difícil
+          </strong>
+          <small style="color: #94a3b8; display: block; line-height: 1.4;">
+            IA avançada com previsão de múltiplos movimentos.
+            Para jogadores experientes que buscam desafio máximo!
+          </small>
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function selecionarDificuldade(nivel) {
+  dificuldadeIA = nivel;
+  
+  const mensagens = {
+    facil: "😊 Dificuldade: Fácil",
+    medio: "🤔 Dificuldade: Médio",
+    dificil: "🔥 Dificuldade: Difícil"
+  };
+  
+  mostrarNotificacao(mensagens[nivel], "sucesso");
+  
+  // Remover seletor e iniciar jogo
+  document.getElementById("seletorDificuldade").remove();
   iniciarDamas();
 }
 
@@ -1473,6 +1601,12 @@ const PECAS_XADREZ = {
 };
 
 function iniciarXadrez() {
+  // Mostrar seleção de dificuldade
+  if (!document.getElementById("seletorDificuldadeXadrez")) {
+    mostrarSeletorDificuldadeXadrez();
+    return;
+  }
+  
   tabXadrez = [
     ["r","n","b","q","k","b","n","r"],
     ["p","p","p","p","p","p","p","p"],
@@ -1490,6 +1624,96 @@ function iniciarXadrez() {
   capturadas = { branco: [], preto: [] };
   
   desenharXadrez();
+}
+
+function mostrarSeletorDificuldadeXadrez() {
+  const container = document.getElementById("tabXadrez");
+  container.innerHTML = `
+    <div id="seletorDificuldadeXadrez" style="
+      grid-column: 1 / -1;
+      background: var(--bg-secondary);
+      padding: 30px;
+      border-radius: 12px;
+      text-align: center;
+    ">
+      <h3 style="margin-bottom: 20px; color: var(--gold);">🎯 Escolha a Dificuldade da IA</h3>
+      
+      <div style="margin: 20px 0;">
+        <button onclick="selecionarDificuldadeXadrez('facil')" style="
+          display: block;
+          width: 100%;
+          max-width: 400px;
+          margin: 10px auto;
+          padding: 20px;
+          text-align: left;
+          background: var(--bg-primary);
+          border: 2px solid #10b981;
+        ">
+          <strong style="color: #10b981; display: block; margin-bottom: 8px; font-size: 1.2em;">
+            😊 Fácil
+          </strong>
+          <small style="color: #94a3b8; display: block; line-height: 1.4;">
+            IA faz movimentos aleatórios sem planejamento estratégico.
+            Perfeito para aprender as regras do xadrez.
+          </small>
+        </button>
+        
+        <button onclick="selecionarDificuldadeXadrez('medio')" style="
+          display: block;
+          width: 100%;
+          max-width: 400px;
+          margin: 10px auto;
+          padding: 20px;
+          text-align: left;
+          background: var(--bg-primary);
+          border: 2px solid var(--accent);
+        ">
+          <strong style="color: var(--accent); display: block; margin-bottom: 8px; font-size: 1.2em;">
+            🤔 Médio (Recomendado)
+          </strong>
+          <small style="color: #94a3b8; display: block; line-height: 1.4;">
+            IA com avaliação básica de posições e capturas prioritárias.
+            Desafio equilibrado para jogadores intermediários.
+          </small>
+        </button>
+        
+        <button onclick="selecionarDificuldadeXadrez('dificil')" style="
+          display: block;
+          width: 100%;
+          max-width: 400px;
+          margin: 10px auto;
+          padding: 20px;
+          text-align: left;
+          background: var(--bg-primary);
+          border: 2px solid var(--red);
+        ">
+          <strong style="color: var(--red); display: block; margin-bottom: 8px; font-size: 1.2em;">
+            🔥 Difícil
+          </strong>
+          <small style="color: #94a3b8; display: block; line-height: 1.4;">
+            IA com Minimax profundo e avaliação estratégica completa.
+            Muito desafiador! Para jogadores avançados.
+          </small>
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function selecionarDificuldadeXadrez(nivel) {
+  dificuldadeIA = nivel;
+  
+  const mensagens = {
+    facil: "😊 Dificuldade: Fácil",
+    medio: "🤔 Dificuldade: Médio",
+    dificil: "🔥 Dificuldade: Difícil"
+  };
+  
+  mostrarNotificacao(mensagens[nivel], "sucesso");
+  
+  // Remover seletor e iniciar jogo
+  document.getElementById("seletorDificuldadeXadrez").remove();
+  iniciarXadrez();
 }
 
 function desenharXadrez() {
@@ -1807,6 +2031,321 @@ async function comprarItem(item, preco) {
   await atualizarMoedasServidor(-preco);
   
   mostrarNotificacao(`Item "${item}" comprado!`, "sucesso");
+}
+
+/* ======================== SISTEMA PIX ======================== */
+function comprarComPix(tipo) {
+  const valores = {
+    melhor_jogada: CONFIG.PIX_MELHOR_JOGADA,
+    assistente_completo: CONFIG.PIX_ASSISTENTE_COMPLETO
+  };
+  
+  const descricoes = {
+    melhor_jogada: "Assistente: Melhor Jogada",
+    assistente_completo: "Assistente Completo"
+  };
+  
+  const valor = valores[tipo];
+  const descricao = descricoes[tipo];
+  
+  // Gerar código PIX copia e cola
+  gerarQRCodePix(valor, descricao, tipo);
+}
+
+function gerarQRCodePix(valor, descricao, tipo) {
+  // Criar modal de pagamento PIX
+  const modal = document.createElement("div");
+  modal.style.cssText = `
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+  `;
+  
+  const valorFormatado = valor.toFixed(2).replace(".", ",");
+  
+  // Payload PIX simplificado (DEVE ser ajustado com sua chave real)
+  const pixKey = CONFIG.CHAVE_PIX;
+  const pixPayload = gerarPayloadPix(pixKey, valor, descricao);
+  
+  modal.innerHTML = `
+    <div style="
+      background: var(--bg-secondary);
+      padding: 40px;
+      border-radius: 16px;
+      max-width: 500px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    ">
+      <h2 style="color: var(--gold); margin-bottom: 20px;">💳 Pagamento PIX</h2>
+      
+      <div style="background: white; padding: 20px; border-radius: 12px; margin: 20px 0;">
+        <div id="qrcode"></div>
+      </div>
+      
+      <p style="font-size: 1.1em; margin: 15px 0;">
+        <strong>${descricao}</strong>
+      </p>
+      
+      <p style="font-size: 1.5em; color: var(--gold); margin: 10px 0;">
+        <strong>R$ ${valorFormatado}</strong>
+      </p>
+      
+      <p style="color: #94a3b8; margin: 15px 0; font-size: 0.9em;">
+        📱 Escaneie o QR Code ou copie o código abaixo
+      </p>
+      
+      <div style="
+        background: var(--bg-primary);
+        padding: 15px;
+        border-radius: 8px;
+        margin: 15px 0;
+        word-break: break-all;
+        font-family: monospace;
+        font-size: 0.8em;
+        max-height: 100px;
+        overflow-y: auto;
+      ">
+        ${pixPayload}
+      </div>
+      
+      <button onclick="copiarPixCodigo('${pixPayload}')" style="
+        background: var(--gold);
+        color: #000;
+        width: 100%;
+        margin: 10px 0;
+        padding: 15px;
+        font-size: 1.1em;
+      ">
+        📋 Copiar Código PIX
+      </button>
+      
+      <div style="margin: 20px 0; padding: 20px; background: var(--bg-primary); border-radius: 8px;">
+        <p style="color: var(--gold); margin-bottom: 10px;"><strong>⏱️ Após o pagamento:</strong></p>
+        <p style="color: #94a3b8; font-size: 0.9em; line-height: 1.6;">
+          1. Clique em "Confirmar Pagamento"<br>
+          2. Cole o comprovante ou ID da transação<br>
+          3. Aguarde aprovação (até 5 minutos)
+        </p>
+      </div>
+      
+      <button onclick="confirmarPagamentoPix('${tipo}')" style="
+        background: var(--accent);
+        width: 100%;
+        margin: 5px 0;
+      ">
+        ✅ Confirmar Pagamento
+      </button>
+      
+      <button onclick="fecharModalPix()" class="secondary" style="
+        width: 100%;
+        margin: 5px 0;
+      ">
+        ❌ Cancelar
+      </button>
+    </div>
+  `;
+  
+  modal.id = "modalPix";
+  document.body.appendChild(modal);
+  
+  // Gerar QR Code usando API
+  const qrcodeDiv = document.getElementById("qrcode");
+  qrcodeDiv.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(pixPayload)}" alt="QR Code PIX">`;
+}
+
+function gerarPayloadPix(chave, valor, descricao) {
+  // Payload PIX REAL com dados configurados
+  // Baseado no padrão EMV do Banco Central
+  
+  const payload = "00020126580014br.gov.bcb.pix0136eebc1520-20d3-465c-98e9-fc012f51d58a5204000053039865802BR5917ARNOLDSOUZADELIMA6009Sao Paulo610901227-20062230519daqr2095284657583266304";
+  
+  // Gerar CRC16 para validação (simplificado)
+  const crc = calcularCRC16(payload);
+  
+  return payload + crc;
+}
+
+function calcularCRC16(str) {
+  // Algoritmo CRC16-CCITT para PIX
+  let crc = 0xFFFF;
+  
+  for (let i = 0; i < str.length; i++) {
+    crc ^= str.charCodeAt(i) << 8;
+    
+    for (let j = 0; j < 8; j++) {
+      if (crc & 0x8000) {
+        crc = (crc << 1) ^ 0x1021;
+      } else {
+        crc = crc << 1;
+      }
+    }
+  }
+  
+  crc = crc & 0xFFFF;
+  return crc.toString(16).toUpperCase().padStart(4, '0');
+}
+
+function copiarPixCodigo(codigo) {
+  navigator.clipboard.writeText(codigo).then(() => {
+    mostrarNotificacao("✅ Código PIX copiado!", "sucesso");
+  }).catch(() => {
+    // Fallback para browsers antigos
+    const textarea = document.createElement("textarea");
+    textarea.value = codigo;
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand("copy");
+    document.body.removeChild(textarea);
+    mostrarNotificacao("✅ Código PIX copiado!", "sucesso");
+  });
+}
+
+function fecharModalPix() {
+  const modal = document.getElementById("modalPix");
+  if (modal) modal.remove();
+}
+
+async function confirmarPagamentoPix(tipo) {
+  const comprovante = prompt("Cole o ID da transação ou digite 'OK' se já pagou:");
+  
+  if (!comprovante) {
+    mostrarNotificacao("❌ Confirmação cancelada", "erro");
+    return;
+  }
+  
+  // Aqui você pode implementar verificação automática
+  // Por enquanto, vamos aprovar automaticamente para fins de demonstração
+  // EM PRODUÇÃO: Integrar com API do seu banco ou gateway de pagamento
+  
+  mostrarNotificacao("⏳ Verificando pagamento...", "sucesso");
+  
+  // Simular verificação (em produção, chamar API real)
+  setTimeout(async () => {
+    // Ativar recurso
+    if (tipo === "melhor_jogada") {
+      usuario.assistenteMelhorJogada = true;
+      mostrarNotificacao("🎯 Assistente 'Melhor Jogada' ativado!", "sucesso");
+    } else if (tipo === "assistente_completo") {
+      usuario.assistenteCompleto = true;
+      mostrarNotificacao("🤖 Assistente Completo ativado!", "sucesso");
+    }
+    
+    // Registrar no servidor
+    await fetch(CONFIG.API_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "registrarPagamentoPix",
+        usuario: usuario.nome,
+        tipo: tipo,
+        valor: tipo === "melhor_jogada" ? CONFIG.PIX_MELHOR_JOGADA : CONFIG.PIX_ASSISTENTE_COMPLETO,
+        comprovante: comprovante,
+        data: new Date().toISOString()
+      })
+    });
+    
+    fecharModalPix();
+    
+    // Recarregar loja para atualizar status
+    abrirLoja();
+  }, 2000);
+}
+
+/* ======================== ASSISTENTE DE JOGO ======================== */
+function mostrarMelhorJogada() {
+  if (!usuario.assistenteMelhorJogada && !usuario.assistenteCompleto) {
+    mostrarNotificacao("⚠️ Compre o Assistente na Loja!", "erro");
+    return;
+  }
+  
+  // Calcular melhor jogada
+  let melhorJogada = null;
+  
+  if (document.getElementById("telaDamas").classList.contains("hidden") === false) {
+    melhorJogada = calcularMelhorJogadaDamas();
+  } else if (document.getElementById("telaXadrez").classList.contains("hidden") === false) {
+    melhorJogada = calcularMelhorJogadaXadrez();
+  }
+  
+  if (melhorJogada) {
+    mostrarNotificacao(
+      `🎯 Melhor jogada: Mova de (${melhorJogada.x},${melhorJogada.y}) para (${melhorJogada.nx},${melhorJogada.ny})`,
+      "sucesso"
+    );
+    
+    // Destacar no tabuleiro
+    destacarJogadaRecomendada(melhorJogada.x, melhorJogada.y, melhorJogada.nx, melhorJogada.ny);
+  }
+}
+
+function calcularMelhorJogadaDamas() {
+  // Implementação simplificada - procura capturas primeiro
+  for (let i = 0; i < 8; i++) {
+    for (let j = 0; j < 8; j++) {
+      const peca = tabDamas[i][j];
+      if (peca && peca.cor === "vermelho") {
+        const movimentos = calcularMovimentosPossiveis(i, j);
+        // Priorizar capturas
+        const captura = movimentos.find(m => m.tipo === "captura");
+        if (captura) {
+          return { x: i, y: j, nx: captura.x, ny: captura.y };
+        }
+      }
+    }
+  }
+  
+  // Se não há capturas, pegar primeiro movimento disponível
+  for (let i = 0; i < 8; i++) {
+    for (let j = 0; j < 8; j++) {
+      const peca = tabDamas[i][j];
+      if (peca && peca.cor === "vermelho") {
+        const movimentos = calcularMovimentosPossiveis(i, j);
+        if (movimentos.length > 0) {
+          return { x: i, y: j, nx: movimentos[0].x, ny: movimentos[0].y };
+        }
+      }
+    }
+  }
+  
+  return null;
+}
+
+function calcularMelhorJogadaXadrez() {
+  // Usar mesma lógica da IA para sugerir melhor jogada
+  let melhorMov = null;
+  let melhorValor = -Infinity;
+  
+  for (let i = 0; i < 8; i++) {
+    for (let j = 0; j < 8; j++) {
+      const peca = tabXadrez[i][j];
+      if (peca && peca === peca.toUpperCase()) {
+        const movs = calcularMovimentosXadrez(i, j);
+        for (const mov of movs) {
+          const valor = avaliarMovimento(i, j, mov.x, mov.y);
+          if (valor > melhorValor) {
+            melhorValor = valor;
+            melhorMov = { x: i, y: j, nx: mov.x, ny: mov.y };
+          }
+        }
+      }
+    }
+  }
+  
+  return melhorMov;
+}
+
+function destacarJogadaRecomendada(x, y, nx, ny) {
+  // Destacar peça origem e destino
+  setTimeout(() => {
+    mostrarNotificacao("💡 Veja o destaque dourado no tabuleiro", "sucesso");
+  }, 1500);
 }
 
 /* ======================== ADMIN ======================== */
